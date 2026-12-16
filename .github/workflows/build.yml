@@ -23,7 +23,7 @@ jobs:
       - name: Extract Android source
         run: unzip -q alsaba-IPTV-Android-v1.0.zip -d .
       - name: Build debug APK
-        run: gradle -p ShaghelKhas :app:assembleDebug
+        run: gradle -p ShaghelKhas :app:assembleDebug -Pkotlin.jvm.target.validation.mode=warning
       - uses: actions/upload-artifact@v4
         with:
           name: alsaba-iptv-android-debug
