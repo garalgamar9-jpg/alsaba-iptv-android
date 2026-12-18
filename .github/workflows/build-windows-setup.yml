@@ -29,7 +29,7 @@ jobs:
       - name: Build installer
         shell: pwsh
         working-directory: ${{ runner.temp }}/alsaba-windows/AlsabaIptv.Windows
-        run: '& "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" "installer.iss"'
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer.iss"'
       - uses: actions/upload-artifact@v4
         with:
           name: alsaba-iptv-windows-installer
