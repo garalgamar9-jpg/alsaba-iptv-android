@@ -1,0 +1,37 @@
+name: Build Alsaba IPTV for Windows
+
+on:
+  push:
+    paths:
+      - 'alsaba-windows-source.zip'
+      - '.github/workflows/build-windows-setup.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Extract Windows project
+        shell: pwsh
+        run: Expand-Archive -Path alsaba-windows-source.zip -DestinationPath "$env:RUNNER_TEMP\alsaba-windows" -Force
+      - name: Publish self-contained Windows app
+        shell: pwsh
+        run: dotnet publish "$env:RUNNER_TEMP\alsaba-windows\AlsabaIptv.Windows\AlsabaIptv.Windows.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o "$env:RUNNER_TEMP\alsaba-windows\AlsabaIptv.Windows\publish"
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/alsaba-windows/AlsabaIptv.Windows
+        run: '& "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" "installer.iss"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alsaba-iptv-windows-installer
+          path: ${{ runner.temp }}/alsaba-windows/AlsabaIptv.Windows/installer-output/alsaba-iptv-windows-setup.exe
+          if-no-files-found: error
